@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
   Bell,
@@ -9,6 +10,7 @@ import {
   Plus,
   Users,
 } from 'lucide-react';
+import { PILL_TRANSITION } from '@/lib/motion';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import type { Notification } from '@/types/database';
 
@@ -71,42 +73,52 @@ export function Layout({
             {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const isActive = activeTab === id;
               return (
-                <button
+                <motion.button
                   key={id}
                   type="button"
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => onTabChange(id)}
-                  className={`flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                  className={`relative flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                     isActive
-                      ? 'bg-[#E0F2FE] text-[#3B82F6] shadow-xs'
-                      : 'text-[#6B7280] hover:bg-slate-100/80 hover:text-[#111827]'
+                      ? 'text-[#3B82F6]'
+                      : 'text-[#6B7280] hover:text-[#111827]'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{label}</span>
-                </button>
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeDesktopNavPill"
+                      transition={PILL_TRANSITION}
+                      className="absolute inset-0 rounded-full bg-[#E0F2FE] shadow-xs"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-4 w-4 shrink-0" />
+                  <span className="relative z-10">{label}</span>
+                </motion.button>
               );
             })}
 
             <div className="mx-1 h-6 w-px bg-slate-200/80" />
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={onQuickLogRental}
               disabled={!isSupabaseConfigured}
-              className="flex min-h-[44px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#3B82F6] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:scale-[1.01] hover:brightness-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#3B82F6] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:scale-[1.01] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span>Log Rental</span>
-            </button>
+            </motion.button>
           </nav>
 
           {/* Circular White Notification Bell */}
           <div className="relative">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.95 }}
               onClick={() => setBellOpen((prev) => !prev)}
               aria-label="Notifications"
-              className="relative flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white text-[#111827] shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-all hover:scale-105 hover:text-[#3B82F6] hover:shadow-md active:scale-95"
+              className="relative flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white text-[#111827] shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-all hover:scale-105 hover:text-[#3B82F6] hover:shadow-md"
             >
               <Bell className="h-5 w-5" />
               {unreadCount > 0 && (
@@ -115,10 +127,17 @@ export function Layout({
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#EF4444] ring-2 ring-white" />
                 </span>
               )}
-            </button>
+            </motion.button>
 
-            {bellOpen && (
-              <div className="absolute right-0 mt-3 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-3xl border border-white/80 bg-white/95 shadow-[0_16px_45px_rgba(59,130,246,0.16)] backdrop-blur-md">
+            <AnimatePresence>
+              {bellOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                  transition={{ duration: 0.18 }}
+                  className="absolute right-0 mt-3 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-3xl border border-white/80 bg-white/95 shadow-[0_16px_45px_rgba(59,130,246,0.16)] backdrop-blur-md"
+                >
                 <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
                   <span className="text-xs font-semibold text-[#111827]">
                     Alerts ({unreadCount})
@@ -169,8 +188,9 @@ export function Layout({
                     ))
                   )}
                 </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </header>
@@ -212,34 +232,43 @@ export function Layout({
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const isActive = activeTab === id;
             return (
-              <button
+              <motion.button
                 key={id}
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={() => onTabChange(id)}
                 title={label}
                 aria-label={label}
-                className={`flex h-11 min-h-[44px] flex-1 items-center justify-center rounded-full transition-all active:scale-95 ${
+                className={`relative flex h-11 min-h-[44px] flex-1 items-center justify-center rounded-full transition-colors ${
                   isActive
-                    ? 'bg-[#E0F2FE] text-[#3B82F6] shadow-xs'
+                    ? 'text-[#3B82F6]'
                     : 'text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
-                <Icon className="h-5 w-5" />
-              </button>
+                {isActive && (
+                  <motion.span
+                    layoutId="activeMobileNavPill"
+                    transition={PILL_TRANSITION}
+                    className="absolute inset-0 rounded-full bg-[#E0F2FE] shadow-xs"
+                  />
+                )}
+                <Icon className="relative z-10 h-5 w-5" />
+              </motion.button>
             );
           })}
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={onQuickLogRental}
             disabled={!isSupabaseConfigured}
             title="Log Rental"
             aria-label="Log Rental"
-            className="flex h-11 min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#3B82F6] px-4 text-xs font-semibold text-white shadow-sm transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#3B82F6] px-4 text-xs font-semibold text-white shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="h-4 w-4 shrink-0" />
             <span>Log</span>
-          </button>
+          </motion.button>
         </nav>
       </div>
     </div>

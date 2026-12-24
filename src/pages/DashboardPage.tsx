@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
@@ -23,6 +24,7 @@ import type { NavTab } from '@/components/Layout';
 import { LogRentalModal } from '@/components/LogRentalModal';
 import { OverdueConflictBanner } from '@/components/OverdueConflictBanner';
 import { useToast } from '@/components/ToastProvider';
+import { cardStagger, PILL_TRANSITION } from '@/lib/motion';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { createItem, fetchItems } from '@/lib/supabase/items';
 import {
@@ -465,21 +467,31 @@ export function DashboardPage({
           ).map(({ value, label, icon: Icon, dotClass }) => {
             const active = quickFilter === value;
             return (
-              <button
+              <motion.button
                 key={value}
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={() => setQuickFilter(value)}
-                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
+                className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#111827] text-white shadow-sm'
+                    ? 'text-white'
                     : 'bg-white text-[#6B7280] shadow-[0_4px_20px_rgba(59,130,246,0.06)] hover:scale-[1.01] hover:text-[#111827] hover:shadow-md'
                 }`}
               >
-                <span className={`flex h-6 w-6 items-center justify-center rounded-full ${dotClass}`}>
+                {active && (
+                  <motion.span
+                    layoutId="activeDashboardFilterPill"
+                    transition={PILL_TRANSITION}
+                    className="absolute inset-0 rounded-full bg-[#111827] shadow-sm"
+                  />
+                )}
+                <span
+                  className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full ${dotClass}`}
+                >
                   <Icon className="h-3.5 w-3.5" />
                 </span>
-                {label}
-              </button>
+                <span className="relative z-10">{label}</span>
+              </motion.button>
             );
           })}
         </div>
@@ -508,14 +520,17 @@ export function DashboardPage({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {alertRentals.map((rental) => {
+              {alertRentals.map((rental, index) => {
                 const isOverdue = rental.status === 'overdue' || rental.end_date < today;
                 const isDueToday = !isOverdue && rental.end_date === today;
 
                 return (
-                  <div
+                  <motion.div
                     key={rental.id}
-                    className="flex w-full max-w-full flex-col justify-between rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-all hover:scale-[1.01] hover:shadow-md"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={cardStagger(index)}
+                    className="flex w-full max-w-full flex-col justify-between rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-shadow hover:shadow-md"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -578,7 +593,7 @@ export function DashboardPage({
                         </a>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>

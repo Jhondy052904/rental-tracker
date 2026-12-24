@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Calendar,
   CalendarPlus,
@@ -13,6 +14,7 @@ import { LogRentalModal } from '@/components/LogRentalModal';
 import { OverdueConflictBanner } from '@/components/OverdueConflictBanner';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useToast } from '@/components/ToastProvider';
+import { cardStagger, PILL_TRANSITION } from '@/lib/motion';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import {
   fetchRentals,
@@ -149,25 +151,33 @@ export function RentalsPage({ refreshKey = 0 }: { refreshKey?: number }) {
         {TABS.map(({ value, label }) => {
           const isActive = activeTab === value;
           return (
-            <button
+            <motion.button
               key={value}
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={() => setActiveTab(value)}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
+              className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                 isActive
-                  ? 'bg-[#111827] text-white shadow-sm'
+                  ? 'text-white'
                   : 'bg-white text-[#6B7280] shadow-[0_4px_20px_rgba(59,130,246,0.06)] hover:scale-[1.01] hover:text-[#111827] hover:shadow-md'
               }`}
             >
-              <span>{label}</span>
+              {isActive && (
+                <motion.span
+                  layoutId="activeRentalTabPill"
+                  transition={PILL_TRANSITION}
+                  className="absolute inset-0 rounded-full bg-[#111827] shadow-sm"
+                />
+              )}
+              <span className="relative z-10">{label}</span>
               <span
-                className={`rounded-full px-2 py-0.5 text-[11px] ${
+                className={`relative z-10 rounded-full px-2 py-0.5 text-[11px] ${
                   isActive ? 'bg-white/20 text-white' : 'bg-[#EEF3F9] text-[#6B7280]'
                 }`}
               >
                 {counts[value]}
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </div>
@@ -197,14 +207,17 @@ export function RentalsPage({ refreshKey = 0 }: { refreshKey?: number }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredRentals.map((rental) => {
+          {filteredRentals.map((rental, index) => {
             const isUpdating = updatingId === rental.id;
             const isDigicam = rental.items?.category === 'digicam';
 
             return (
-              <div
+              <motion.div
                 key={rental.id}
-                className="flex w-full max-w-full flex-col justify-between rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-all hover:scale-[1.01] hover:shadow-md"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={cardStagger(index)}
+                className="flex w-full max-w-full flex-col justify-between rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-shadow hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -311,7 +324,7 @@ export function RentalsPage({ refreshKey = 0 }: { refreshKey?: number }) {
                     </a>
                   )}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

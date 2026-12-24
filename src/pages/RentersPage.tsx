@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { IdCard, Mail, Phone, Trash2, User } from 'lucide-react';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { useToast } from '@/components/ToastProvider';
+import { cardStagger } from '@/lib/motion';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { deleteRenter, fetchRenters } from '@/lib/supabase/renters';
 import type { Renter } from '@/types/database';
@@ -89,10 +91,13 @@ export function RentersPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {renters.map((renter) => (
-            <div
+          {renters.map((renter, index) => (
+            <motion.div
               key={renter.id}
-              className="flex w-full max-w-full flex-col justify-between rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-all hover:scale-[1.01] hover:shadow-md"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={cardStagger(index)}
+              className="flex w-full max-w-full flex-col justify-between rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-shadow hover:shadow-md"
             >
               <div>
                 <div className="flex items-center gap-3">
@@ -149,7 +154,7 @@ export function RentersPage() {
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}

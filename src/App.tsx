@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Layout, type NavTab } from '@/components/Layout';
 import { LogRentalModal } from '@/components/LogRentalModal';
 import { useToast } from '@/components/ToastProvider';
+import { PAGE_TRANSITION } from '@/lib/motion';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import {
   markAllNotificationsAsRead,
@@ -70,16 +72,26 @@ export default function App() {
       onMarkNotificationRead={handleMarkNotificationRead}
       onMarkAllNotificationsRead={handleMarkAllRead}
     >
-      {activeTab === 'dashboard' && (
-        <DashboardPage
-          refreshKey={refreshTick}
-          onNavigate={setActiveTab}
-          onDataChanged={loadNotifications}
-        />
-      )}
-      {activeTab === 'inventory' && <InventoryPage />}
-      {activeTab === 'rentals' && <RentalsPage refreshKey={refreshTick} />}
-      {activeTab === 'renters' && <RentersPage />}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={PAGE_TRANSITION}
+        >
+          {activeTab === 'dashboard' && (
+            <DashboardPage
+              refreshKey={refreshTick}
+              onNavigate={setActiveTab}
+              onDataChanged={loadNotifications}
+            />
+          )}
+          {activeTab === 'inventory' && <InventoryPage />}
+          {activeTab === 'rentals' && <RentalsPage refreshKey={refreshTick} />}
+          {activeTab === 'renters' && <RentersPage />}
+        </motion.div>
+      </AnimatePresence>
 
       <LogRentalModal
         isOpen={quickRentalOpen}

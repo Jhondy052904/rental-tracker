@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Camera,
   CheckCircle2,
@@ -15,6 +16,7 @@ import { AddEditItemModal } from '@/components/AddEditItemModal';
 import { ConfirmDeleteModal } from '@/components/ConfirmDeleteModal';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useToast } from '@/components/ToastProvider';
+import { cardStagger, PILL_TRANSITION } from '@/lib/motion';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import {
   createItem,
@@ -210,21 +212,31 @@ export function InventoryPage() {
           {CATEGORY_OPTIONS.map(({ value, label, icon: Icon, dotClass }) => {
             const active = categoryFilter === value;
             return (
-              <button
+              <motion.button
                 key={value}
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={() => setCategoryFilter(value)}
-                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-all active:scale-95 ${
+                className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#111827] text-white shadow-sm'
+                    ? 'text-white'
                     : 'bg-white text-[#6B7280] shadow-[0_4px_20px_rgba(59,130,246,0.06)] hover:scale-[1.01] hover:text-[#111827] hover:shadow-md'
                 }`}
               >
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full ${dotClass}`}>
+                {active && (
+                  <motion.span
+                    layoutId="activeInventoryCategoryPill"
+                    transition={PILL_TRANSITION}
+                    className="absolute inset-0 rounded-full bg-[#111827] shadow-sm"
+                  />
+                )}
+                <span
+                  className={`relative z-10 flex h-5 w-5 items-center justify-center rounded-full ${dotClass}`}
+                >
                   <Icon className="h-3 w-3" />
                 </span>
-                {label}
-              </button>
+                <span className="relative z-10">{label}</span>
+              </motion.button>
             );
           })}
 
@@ -233,18 +245,26 @@ export function InventoryPage() {
           {STATUS_OPTIONS.map(({ value, label }) => {
             const active = statusFilter === value;
             return (
-              <button
+              <motion.button
                 key={value}
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={() => setStatusFilter(value)}
-                className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
+                className={`relative min-h-[44px] shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#3B82F6] text-white shadow-xs'
+                    ? 'text-white'
                     : 'bg-white text-[#6B7280] shadow-[0_4px_20px_rgba(59,130,246,0.06)] hover:scale-[1.01] hover:text-[#111827] hover:shadow-md'
                 }`}
               >
-                {label}
-              </button>
+                {active && (
+                  <motion.span
+                    layoutId="activeFilterPill"
+                    transition={PILL_TRANSITION}
+                    className="absolute inset-0 rounded-full bg-[#3B82F6] shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{label}</span>
+              </motion.button>
             );
           })}
         </div>
@@ -273,15 +293,18 @@ export function InventoryPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredItems.map((item) => {
+          {filteredItems.map((item, index) => {
             const isDigicam = item.category === 'digicam';
             const quickToggleTarget: ItemStatus =
               item.status === 'available' ? 'maintenance' : 'available';
 
             return (
-              <div
+              <motion.div
                 key={item.id}
-                className="flex w-full max-w-full flex-col justify-between rounded-3xl bg-white p-4 shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-all hover:scale-[1.01] hover:shadow-md"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={cardStagger(index)}
+                className="flex w-full max-w-full flex-col justify-between rounded-3xl bg-white p-4 shadow-[0_8px_30px_rgba(59,130,246,0.08)] transition-shadow hover:shadow-md"
               >
                 <div>
                   {/* Rounded Visual Placeholder Header */}
@@ -385,7 +408,7 @@ export function InventoryPage() {
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

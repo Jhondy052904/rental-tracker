@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Trash2, X } from 'lucide-react';
+import { AdaptiveModal } from '@/components/AdaptiveModal';
 import type { Item, ItemCategory, ItemInsert, ItemStatus, ItemUpdate } from '@/types/database';
 
 interface AddEditItemModalProps {
@@ -73,19 +74,6 @@ export function AddEditItemModal({
     }
   }, [isOpen, initialItem]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saving) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, saving, onClose]);
-
-  if (!isOpen) return null;
-
   const isEditing = Boolean(initialItem);
 
   const validate = (): FormErrors => {
@@ -157,40 +145,36 @@ export function AddEditItemModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/40 backdrop-blur-sm sm:items-center sm:p-4"
-      onClick={() => !saving && onClose()}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="item-modal-title"
+    <AdaptiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      disabled={saving}
+      labelledBy="item-modal-title"
+      maxWidthClass="sm:max-w-xl"
     >
-      <div
-        className="max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-white/80 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_20px_50px_rgba(59,130,246,0.18)] sm:max-w-xl sm:rounded-3xl sm:pb-0"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur-md sm:px-6">
-          <div>
-            <h3 id="item-modal-title" className="text-lg font-bold text-[#111827]">
-              {isEditing ? 'Edit Unit' : 'Add New Unit'}
-            </h3>
-            <p className="text-xs text-[#6B7280]">
-              {isEditing
-                ? 'Update unit details, pricing, or availability status.'
-                : 'Register a physical digicam or phone into your rental fleet.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#6B7280] transition-colors hover:bg-[#EEF3F9] hover:text-[#111827] disabled:opacity-50"
-            aria-label="Close modal"
-          >
-            <X className="h-5 w-5" />
-          </button>
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur-md sm:px-6">
+        <div>
+          <h3 id="item-modal-title" className="text-lg font-bold text-[#111827]">
+            {isEditing ? 'Edit Unit' : 'Add New Unit'}
+          </h3>
+          <p className="text-xs text-[#6B7280]">
+            {isEditing
+              ? 'Update unit details, pricing, or availability status.'
+              : 'Register a physical digicam or phone into your rental fleet.'}
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={saving}
+          className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#6B7280] transition-colors hover:bg-[#EEF3F9] hover:text-[#111827] disabled:opacity-50"
+          aria-label="Close modal"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-5 py-5 sm:px-6">
+      <form onSubmit={handleSubmit} className="space-y-4 px-5 py-5 sm:px-6">
           {errors.submit && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
               {errors.submit}
@@ -371,7 +355,6 @@ export function AddEditItemModal({
             </div>
           </div>
         </form>
-      </div>
-    </div>
+    </AdaptiveModal>
   );
 }

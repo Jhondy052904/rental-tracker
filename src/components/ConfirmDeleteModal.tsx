@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
+import { AdaptiveModal } from '@/components/AdaptiveModal';
 
 interface ConfirmDeleteModalProps {
   isOpen: boolean;
@@ -18,31 +18,15 @@ export function ConfirmDeleteModal({
   onCancel,
   onConfirm,
 }: ConfirmDeleteModalProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !deleting) {
-        onCancel();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, deleting, onCancel]);
-
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/40 backdrop-blur-sm sm:items-center sm:p-4"
-      onClick={() => !deleting && onCancel()}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="confirm-delete-title"
+    <AdaptiveModal
+      isOpen={isOpen}
+      onClose={onCancel}
+      disabled={deleting}
+      labelledBy="confirm-delete-title"
+      maxWidthClass="sm:max-w-md"
     >
-      <div
-        className="w-full rounded-t-3xl border border-white/80 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[0_20px_50px_rgba(59,130,246,0.18)] sm:max-w-md sm:rounded-3xl sm:pb-6"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FEE2E2] text-[#B91C1C]">
             <AlertTriangle className="h-5 w-5" />
@@ -87,6 +71,6 @@ export function ConfirmDeleteModal({
           </button>
         </div>
       </div>
-    </div>
+    </AdaptiveModal>
   );
 }

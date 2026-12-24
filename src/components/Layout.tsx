@@ -224,7 +224,7 @@ export function Layout({
       </main>
 
       {/* Mobile / Small Tablet Floating Bottom Pill Nav (< lg) with iOS Safe Area */}
-      <div className="fixed right-4 bottom-4 left-4 z-50 mx-auto max-w-md pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <div className="fixed right-4 bottom-4 left-4 z-30 mx-auto max-w-md pb-[env(safe-area-inset-bottom)] lg:hidden">
         <nav
           aria-label="Mobile navigation"
           className="flex items-center justify-between gap-1 rounded-full border border-white/80 bg-white/85 p-1.5 shadow-[0_12px_40px_rgba(59,130,246,0.18)] backdrop-blur-md"

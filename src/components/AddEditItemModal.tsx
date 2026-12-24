@@ -152,7 +152,7 @@ export function AddEditItemModal({
       labelledBy="item-modal-title"
       maxWidthClass="sm:max-w-xl"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur-md sm:px-6">
+      <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-5 py-4 sm:px-6">
         <div>
           <h3 id="item-modal-title" className="text-lg font-bold text-[#111827]">
             {isEditing ? 'Edit Unit' : 'Add New Unit'}
@@ -174,7 +174,8 @@ export function AddEditItemModal({
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 px-5 py-5 sm:px-6">
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
           {errors.submit && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
               {errors.submit}
@@ -320,41 +321,42 @@ export function AddEditItemModal({
               />
             </div>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-4">
-            <div>
-              {initialItem && onRequestDelete && (
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => onRequestDelete(initialItem)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#FEE2E2] px-4 py-2.5 text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-rose-200 active:scale-95 disabled:opacity-50"
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Delete
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 bg-white px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4">
+          <div>
+            {initialItem && onRequestDelete && (
               <button
                 type="button"
-                onClick={onClose}
                 disabled={saving}
-                className="min-h-[44px] rounded-full bg-[#EEF3F9] px-5 py-2.5 text-xs font-semibold text-[#6B7280] transition-colors hover:bg-[#DCEBFF] hover:text-[#111827] disabled:opacity-50"
+                onClick={() => onRequestDelete(initialItem)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#FEE2E2] px-4 py-2.5 text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-rose-200 active:scale-95 disabled:opacity-50"
               >
-                Cancel
+                <Trash2 className="h-4 w-4" />
+                Delete
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="min-h-[44px] rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#3B82F6] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-95 disabled:opacity-50"
-              >
-                {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Unit'}
-              </button>
-            </div>
+            )}
           </div>
-        </form>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={saving}
+              className="min-h-[44px] rounded-full bg-[#EEF3F9] px-5 py-2.5 text-xs font-semibold text-[#6B7280] transition-colors hover:bg-[#DCEBFF] hover:text-[#111827] disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="min-h-[44px] rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#3B82F6] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-95 disabled:opacity-50"
+            >
+              {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Add Unit'}
+            </button>
+          </div>
+        </div>
+      </form>
     </AdaptiveModal>
   );
 }

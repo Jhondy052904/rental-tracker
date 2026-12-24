@@ -26,7 +26,7 @@ export function ConfirmDeleteModal({
       labelledBy="confirm-delete-title"
       maxWidthClass="sm:max-w-md"
     >
-      <div className="p-6">
+      <div className="overflow-y-auto p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6">
         <div className="flex items-start justify-between gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FEE2E2] text-[#B91C1C]">
             <AlertTriangle className="h-5 w-5" />

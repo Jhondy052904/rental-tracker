@@ -51,7 +51,7 @@ export function AdaptiveModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/20 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/20 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => !disabled && onClose()}
           role="dialog"
           aria-modal="true"
@@ -63,7 +63,7 @@ export function AdaptiveModal({
             animate={isMobile ? { y: 0 } : { opacity: 1, scale: 1 }}
             exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96 }}
             transition={MODAL_TRANSITION}
-            className={`max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-white/80 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_20px_50px_rgba(59,130,246,0.18)] sm:rounded-3xl sm:pb-0 ${maxWidthClass}`}
+            className={`flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/80 bg-white shadow-[0_20px_50px_rgba(59,130,246,0.18)] sm:max-h-[90dvh] sm:rounded-3xl ${maxWidthClass}`}
             onClick={(e) => e.stopPropagation()}
           >
             {children}

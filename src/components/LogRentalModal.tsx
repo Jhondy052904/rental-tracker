@@ -277,7 +277,7 @@ export function LogRentalModal({ isOpen, onClose, onCreated }: LogRentalModalPro
       labelledBy="log-rental-title"
       maxWidthClass="sm:max-w-2xl"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur-md sm:px-6">
+      <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-5 py-4 sm:px-6">
         <div>
           <h3 id="log-rental-title" className="text-lg font-bold text-[#111827]">
             Log New Rental
@@ -297,7 +297,8 @@ export function LogRentalModal({ isOpen, onClose, onCreated }: LogRentalModalPro
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5 px-5 py-5 sm:px-6">
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
           {error && (
             <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -532,25 +533,26 @@ export function LogRentalModal({ isOpen, onClose, onCreated }: LogRentalModalPro
               className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/20 focus:outline-none sm:text-sm"
             />
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              className="min-h-[44px] rounded-full bg-[#EEF3F9] px-5 py-2.5 text-xs font-semibold text-[#6B7280] transition-colors hover:bg-[#DCEBFF] hover:text-[#111827]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving || checkingAvailability || conflicts.length > 0 || !startDate || !endDate}
-              className="min-h-[44px] rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#3B82F6] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {saving ? 'Logging Rental...' : 'Confirm Booking'}
-            </button>
-          </div>
-        </form>
+        <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-slate-100 bg-white px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            className="min-h-[44px] rounded-full bg-[#EEF3F9] px-5 py-2.5 text-xs font-semibold text-[#6B7280] transition-colors hover:bg-[#DCEBFF] hover:text-[#111827]"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving || checkingAvailability || conflicts.length > 0 || !startDate || !endDate}
+            className="min-h-[44px] flex-1 rounded-full bg-gradient-to-r from-[#4F8EF7] to-[#3B82F6] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+          >
+            {saving ? 'Logging Rental...' : 'Confirm Booking'}
+          </button>
+        </div>
+      </form>
     </AdaptiveModal>
   );
 }
